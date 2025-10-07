@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin — Furbabies</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f9fafb;
+      color: #0f172a;
+    }
+
+    /* Header */
+    .header {
+      background: #ffffffd9;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .brand { display: flex; align-items: center; font-weight: 600; font-size: 1.25rem; gap: 0.5rem; }
+    .logo { font-size: 1.5rem; }
+    .menu-btn {
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: #fff; border: none; border-radius: 6px;
+      padding: 0.5rem 0.9rem; cursor: pointer; font-size: 1.2rem;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; top: 60px; left: -260px;
+      width: 260px; height: calc(100% - 60px);
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: white; padding: 2rem 1rem;
+      transition: left 0.3s ease-in-out;
+      display: flex; flex-direction: column; gap: 0.8rem;
+      z-index: 1000; overflow-y: auto;
+    }
+    .sidebar a {
+      color: #f8fafc; padding: 0.8rem 1rem;
+      border-radius: 8px;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .sidebar a:hover { background: rgba(255,255,255,0.1); transform: translateX(4px); }
+    .sidebar.active { left: 0; }
+
+    /* Overlay */
+    .overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.45);
+      display: none; z-index: 999;
+    }
+    .overlay.active { display: block; }
+
+    /* Welcome Section */
+    .welcome {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      background: linear-gradient(135deg,#e0f2fe,#ede9fe,#fef9c3);
+      border-radius: 12px;
+      margin: 1rem auto;
+      max-width: 900px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .welcome h1 {
+      font-size: 2.4rem; font-weight: 800;
+      margin: 0; color: #1e293b;
+    }
+    .welcome p {
+      margin-top: 0.6rem; font-size: 1.1rem;
+      color: #475569;
+    }
+
+    /* Stats */
+    .stats-line {
+      display: flex; justify-content: space-around;
+      margin: 2rem auto; max-width: 900px;
+      padding: 0 1rem; gap: 1.5rem;
+    }
+    .stat { flex: 1; text-align: center; font-size: 1rem; color: #475569; }
+    .stat span {
+      display: block; font-size: 1.8rem; font-weight: 700;
+      color: #2563eb; margin-top: 0.4rem;
+    }
+
+    /* Task Card */
+    .tasks {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .tasks h2 {
+      margin: 0 0 1rem; font-size: 1.3rem;
+      color: #1e293b;
+    }
+    .tasks ul {
+      margin: 0; padding: 0; list-style: none;
+    }
+    .tasks li {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 1rem;
+    }
+    .tasks li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand"><div class="logo">🐾</div> Furbabies Admin</div>
+    <button class="menu-btn" id="menuToggle">☰</button>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html">Home</a>
+    <a href="pets.html">Pets</a>
+    <a href="rescuedetails.html">Rescues</a>
+  </aside>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Main -->
+  <main class="container" style="padding-top:1rem">
+    <!-- Welcome Section -->
+    <div class="welcome">
+      <h1 id="greeting">Welcome, Admin 👋</h1>
+      <p id="quote">Every rescue is a new beginning — let’s make a difference today!</p>
+    </div>
+
+    <!-- Stats -->
+    <section class="stats-line">
+      <div class="stat">🐶 Pets <span data-target="120">0</span></div>
+      <div class="stat">🏡 Adoptions <span data-target="85">0</span></div>
+      <div class="stat">🚑 Rescues <span data-target="34">0</span></div>
+      <div class="stat">👥 Users <span data-target="56">0</span></div>
+    </section>
+
+    <!-- Tasks -->
+    <section class="tasks">
+      <h2>📌 Today’s Overview</h2>
+      <ul>
+        <li>2 Pending Adoption Approvals</li>
+        <li>1 New Rescue Reported</li>
+        <li>3 New User Registrations</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    // Sidebar Toggle
+    const menuBtn = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("active");
+      overlay.classList.toggle("active");
+    });
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    // Dynamic Greeting
+    const greeting = document.getElementById("greeting");
+    const hour = new Date().getHours();
+    if (hour < 12) {
+      greeting.textContent = "Good Morning, Admin ☀️";
+    } else if (hour < 18) {
+      greeting.textContent = "Good Afternoon, Admin 🌤️";
+    } else {
+      greeting.textContent = "Good Evening, Admin 🌙";
+    }
+
+    // Count-up Animation
+    const counters = document.querySelectorAll(".stat span");
+    counters.forEach(counter => {
+      const target = +counter.getAttribute("data-target");
+      let count = 0;
+      const step = target / 60; // speed
+      const update = () => {
+        count += step;
+        if (count < target) {
+          counter.textContent = Math.floor(count);
+          requestAnimationFrame(update);
+        } else {
+          counter.textContent = target;
+        }
+      };
+      update();
+    });
+  </script>
+</body>
+</html>
